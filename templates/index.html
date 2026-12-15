@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WA Sound Sticker Tool</title>
+  <style>
+    :root {
+      --yt-bg: #0f0f0f;
+      --yt-surface: #181818;
+      --yt-surface-2: #212121;
+      --yt-surface-hover: #272727;
+      --yt-border: #303030;
+      --yt-text: #f1f1f1;
+      --yt-muted: #aaaaaa;
+      --yt-red: #ff0033;
+      --yt-red-hover: #cc0029;
+      --yt-accent: #3ea6ff;
+      --yt-ok: #2ba640;
+      --yt-warn: #f59e0b;
+      --yt-err: #ff4e45;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--yt-bg);
+      color: var(--yt-text);
+      font-family: "Roboto", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+
+    /* YouTube-style Top Header */
+    .yt-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      background: rgba(15, 15, 15, 0.96);
+      border-bottom: 1px solid var(--yt-border);
+      backdrop-filter: blur(8px);
+      flex-wrap: wrap;
+    }
+
+    .yt-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--yt-text);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .yt-play-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--yt-red);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .yt-search-group {
+      display: flex;
+      align-items: center;
+      flex: 1 1 380px;
+      max-width: 640px;
+      gap: 8px;
+    }
+
+    .yt-search-box {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px 0 0 999px;
+      background: #121212;
+      border: 1px solid var(--yt-border);
+    }
+
+    .yt-search-box:focus-within {
+      border-color: var(--yt-accent);
+    }
+
+    .yt-search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--yt-text);
+      font-size: 14px;
+    }
+
+    .yt-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .yt-meta-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--yt-border);
+      background: #121212;
+      color: var(--yt-text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--yt-accent);
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--yt-border);
+      background: var(--yt-surface-2);
+      color: var(--yt-text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--yt-surface-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--yt-red);
+      border-color: var(--yt-red);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: var(--yt-red-hover);
+    }
+
+    .btn.pill-search {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: 0 999px 999px 0;
+      margin-left: -8px;
+    }
+
+    .btn.danger {
+      background: rgba(255, 78, 69, 0.12);
+      border-color: rgba(255, 78, 69, 0.4);
+      color: #ff8a84;
+    }
+
+    .btn.danger:hover:not(:disabled) {
+      background: rgba(255, 78, 69, 0.24);
+      color: #ffffff;
+    }
+
+    .btn.full {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn.icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* Main Watch-Page Layout */
+    .yt-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px 24px 36px;
+      align-items: start;
+    }
+
+    @media (max-width: 1050px) {
+      .yt-main {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    /* Player Column */
+    .watch-col {
+      min-width: 0;
+    }
+
+    .status {
+      min-height: 20px;
+      margin: 8px 0 10px;
+      font-size: 13px;
+      color: var(--yt-muted);
+    }
+    .status.ok { color: #5ce675; }
+    .status.warn { color: #fbbf24; }
+    .status.error { color: #ff766e; }
+    .status.loading { color: var(--yt-accent); }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--yt-border);
+    }
+
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .no-video {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--yt-muted);
+      background: radial-gradient(circle at center, #1d1d1d 0%, #0b0b0b 100%);
+      z-index: 4;
+    }
+
+    .no-video p {
+      margin: 4px 0;
+      font-size: 15px;
+      color: var(--yt-text);
+    }
+
+    .no-video .hint {
+      font-size: 12.5px;
+      color: var(--yt-muted);
+    }
+
+    .crop-mask {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.62);
+      pointer-events: none;
+      display: none;
+      z-index: 2;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid var(--yt-red);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+      cursor: move;
+      display: none;
+      z-index: 3;
+      box-sizing: border-box;
+    }
+
+    .crop-box::after {
+      content: "輸出 1:1";
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #fff;
+      background: rgba(255, 0, 51, 0.9);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: var(--yt-red);
+      border: 2px solid #ffffff;
+      border-radius: 2px;
+      box-sizing: border-box;
+    }
+    .crop-handle.nw { top: -7px; left: -7px; cursor: nwse-resize; }
+    .crop-handle.ne { top: -7px; right: -7px; cursor: nesw-resize; }
+    .crop-handle.sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+    .crop-handle.se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+
+    /* YouTube Timeline & Studio Bar */
+    .timeline-area {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--yt-surface);
+      border: 1px solid var(--yt-border);
+    }
+
+    .timeline {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .progress-bg {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: height 0.12s ease;
+    }
+
+    .timeline:hover .progress-bg,
+    .timeline.dragging .progress-bg {
+      height: 6px;
+    }
+
+    .progress-bar {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--yt-red);
+      pointer-events: none;
+      transition: height 0.12s ease;
+    }
+
+    .timeline:hover .progress-bar,
+    .timeline.dragging .progress-bar {
+      height: 6px;
+    }
+
+    .progress-handle {
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--yt-red);
+      pointer-events: none;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .markers {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .marker.range {
+      position: absolute;
+      top: 3px;
+      height: 16px;
+      border-radius: 3px;
+      background: rgba(62, 166, 255, 0.32);
+      border: 1px solid rgba(62, 166, 255, 0.8);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .left-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-display {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--yt-text);
+      margin-left: 4px;
+    }
+
+    .time-display .sep {
+      color: var(--yt-muted);
+      margin: 0 3px;
+    }
+
+    .segment-inputs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--yt-border);
+      flex-wrap: wrap;
+    }
+
+    .segment-inputs label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--yt-muted);
+    }
+
+    .segment-inputs input[type="text"] {
+      width: 84px;
+    }
+
+    /* Right Playlist / Queue Sidebar */
+    .queue-col {
+      background: var(--yt-surface);
+      border: 1px solid var(--yt-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .queue-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .queue-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .note {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--yt-muted);
+    }
+
+    .seg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 400px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    .seg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--yt-surface-2);
+      border: 1px solid transparent;
+      font-size: 13px;
+    }
+
+    .seg-item:hover {
+      background: var(--yt-surface-hover);
+      border-color: var(--yt-border);
+    }
+
+    .seg-item .info {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-item .actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .seg-item .actions button {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px solid var(--yt-border);
+      background: #141414;
+      color: var(--yt-text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .seg-item .actions button:hover {
+      background: #2e2e2e;
+    }
+
+    .validation-tip {
+      margin: 8px 0 10px;
+      font-size: 12px;
+      color: var(--yt-muted);
+    }
+
+    .validation-tip.missing {
+      color: #ff8a84;
+    }
+
+    .import-app-guide {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--yt-surface-2);
+      border: 1px solid var(--yt-border);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .import-app-guide .guide-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--yt-text);
+    }
+
+    .import-app-guide a {
+      color: var(--yt-accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .import-app-guide a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top YouTube-style Bar -->
+  <header class="yt-header">
+    <div class="yt-brand">
+      <span class="yt-play-badge">◀</span>
+      <span>WA SST</span>
+    </div>
+
+    <div class="yt-search-group">
+      <div class="yt-search-box">
+        <input type="text" id="ytUrl" placeholder="貼上 YouTube 連結…" />
+      </div>
+      <button id="btnLoad" class="btn primary pill-search" type="button">載入</button>
+      <button id="btnUploadVideo" class="btn" type="button">上傳本地片</button>
+      <input type="file" id="uploadVideoInput" accept="video/*,.mp4,.mov,.webm,.mkv,.avi,.m4v" style="display:none" />
+    </div>
+
+    <div class="yt-header-actions">
+      <div class="yt-meta-inputs">
+        <input type="text" id="packName" placeholder="貼圖包名稱" value="" />
+        <input type="text" id="publisher" placeholder="作者" value="" />
+      </div>
+      <button id="btnImportZip" class="btn" type="button">匯入舊 Pack (.zip)</button>
+      <input type="file" id="importZipInput" accept=".zip,application/zip" style="display:none" />
+      <button id="btnClearTemp" class="btn danger" type="button" title="刪除 temp 資料夾內所有暫存影片與素材">清除所有 Temp</button>
+      <button id="btnClearOutputs" class="btn danger" type="button" title="刪除 output 資料夾內所有已匯出的 .zip">清除所有 Output (.zip)</button>
+    </div>
+  </header>
+
+  <main class="yt-main">
+    <!-- Left: Video Player & Timeline -->
+    <section class="watch-col">
+      <div id="status" class="status"></div>
+
+      <div class="video-wrap" id="videoWrap">
+        <video id="video" playsinline></video>
+        <div class="crop-mask" id="maskTop"></div>
+        <div class="crop-mask" id="maskBottom"></div>
+        <div class="crop-mask" id="maskLeft"></div>
+        <div class="crop-mask" id="maskRight"></div>
+        <div class="crop-box" id="cropBox" title="拖動移動輸出範圍，拖動四角調整 1:1 大小">
+          <span class="crop-handle nw" data-handle="nw"></span>
+          <span class="crop-handle ne" data-handle="ne"></span>
+          <span class="crop-handle sw" data-handle="sw"></span>
+          <span class="crop-handle se" data-handle="se"></span>
+        </div>
+        <div class="no-video" id="noVideo">
+          <p>輸入 YouTube 連結按「載入」，或按「上傳本地片」</p>
+          <p class="hint">支援 MP4 / MOV / WebM / MKV；亦可匯入舊 Pack (.zip) 再編輯</p>
+        </div>
+      </div>
+
+      <div class="timeline-area">
+        <div class="timeline" id="timeline">
+          <div class="progress-bg"></div>
+          <div class="progress-bar" id="progressBar"></div>
+          <div class="progress-handle" id="progressHandle"></div>
+          <div class="markers" id="markers"></div>
+        </div>
+
+        <div class="controls-row">
+          <div class="left-controls">
+            <button id="btnPlay" class="btn icon" title="播放 / 暫停">▶</button>
+            <div class="time-display">
+              <span id="curTime">0:00</span>
+              <span class="sep">/</span>
+              <span id="totalTime">0:00</span>
+            </div>
+            <button id="btnSetStart" class="btn">用而家時間 → start</button>
+            <button id="btnSetEnd" class="btn">用而家時間 → end</button>
+            <button id="btnPreviewDraft" class="btn" title="按目前 start、end 同聲畫微調試播呢段">預覽目前片段</button>
+          </div>
+        </div>
+
+        <div class="segment-inputs">
+          <label>start <input type="text" id="startInput" value="0:00.0" /></label>
+          <label>end <input type="text" id="endInput" value="0:03.0" /></label>
+          <label>聲畫微調(s) <input type="number" id="audioOffsetInput" value="0.0" step="0.1" min="-2" max="2" style="width:5.2rem" title="負數=聲提前，正數=聲延遲（更改後會自動預覽）" /></label>
+          <button id="btnAddSeg" class="btn primary">加入呢段</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Segments Queue & Export -->
+    <aside class="queue-col">
+      <div class="queue-header">
+        <h3>片段清單（<span id="segCount">0</span> 張）</h3>
+      </div>
+      <p class="note">最少 3 張先匯出到。撳 🔊 只會播該段 captured 時段，播完自動停。</p>
+
+      <div id="segList" class="seg-list"></div>
+
+      <div id="exportValidationTip" class="validation-tip missing">
+        請填寫「貼圖包名稱」及「作者」，並加入最少 3 張片段。
+      </div>
+
+      <button id="btnExport" class="btn primary full" disabled>匯出 zip</button>
+      <div id="exportStatus" class="status"></div>
+
+      <div class="import-app-guide">
+        <div class="guide-title">匯入 zip 建議使用 App</div>
+        <div>
+          <strong>iOS：</strong>
+          <a href="https://apps.apple.com/us/app/sticker-maker-studio/id1443326857" target="_blank" rel="noopener noreferrer">Sticker Maker Studio (App Store)</a>
+        </div>
+        <div>
+          <strong>Android：</strong>
+          <a href="https://play.google.com/store/apps/details?id=com.marsvard.stickermakerforwhatsapp" target="_blank" rel="noopener noreferrer">Sticker maker for WhatsApp (Google Play)</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
