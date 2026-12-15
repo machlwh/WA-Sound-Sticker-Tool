@@ -124,3 +124,5 @@ wa-ssm/
 ### 5. 清理空間
 - **清除所有 Temp**：刪除 `temp/` 內所有下載及上傳嘅暫存影片與編輯工作區（會重設目前未匯出嘅畫面進度）。
 - **清除所有 Output (.zip)**：刪除 `output/` 內所有已匯出嘅 `.zip` 成品檔案。
+
+<img width="1600" height="759" alt="image" src="https://github.com/user-attachments/assets/abdae132-3d73-4f7f-a50a-5758a7901430" />
