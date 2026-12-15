@@ -66,7 +66,7 @@ pip install flask pillow werkzeug yt-dlp
 ### 4. 確認資料夾結構
 確保靜態檔案與網頁模板放置於 Flask 預設路徑下：
 ```text
-wa-ssm/
+/
 ├── app.py
 ├── templates/
 │   └── index.html
