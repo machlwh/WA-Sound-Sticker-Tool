@@ -1,4 +1,4 @@
-# WA SSM — WhatsApp Sound Sticker Pack Maker
+# WA Sound Sticker Tool — WhatsApp Sound Sticker Pack Maker
 
 一個本地運行嘅 WhatsApp 有聲動態貼圖包製作工具。支援直接貼上 YouTube 連結下載、上傳本地影片，或者匯入舊有貼圖包進行二次編輯，並自動轉檔為符合 WhatsApp 規格限制嘅動態 WebP 貼圖及 `.opus` 音訊，打包匯出為 `.zip` 檔案。
 
