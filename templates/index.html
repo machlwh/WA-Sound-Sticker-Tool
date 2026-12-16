@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>WA Sound Sticker Tool</title>
+  <title>WA SSM</title>
   <style>
     :root {
       --yt-bg: #0f0f0f;
@@ -49,6 +49,13 @@
       flex-wrap: wrap;
     }
 
+    .yt-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     .yt-brand {
       display: flex;
       align-items: center;
@@ -58,7 +65,6 @@
       letter-spacing: 0.4px;
       color: var(--yt-text);
       user-select: none;
-      flex-shrink: 0;
     }
 
     .yt-play-badge {
@@ -72,6 +78,27 @@
       color: #fff;
       font-size: 11px;
       line-height: 1;
+    }
+
+    .lang-switch {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--yt-border);
+      background: var(--yt-surface-2);
+      color: var(--yt-muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-switch:hover {
+      background: var(--yt-surface-hover);
+      color: var(--yt-text);
     }
 
     .yt-search-group {
@@ -583,9 +610,12 @@
 <body>
   <!-- Top YouTube-style Bar -->
   <header class="yt-header">
-    <div class="yt-brand">
-      <span class="yt-play-badge">◀</span>
-      <span>WA SST</span>
+    <div class="yt-brand-group">
+      <div class="yt-brand">
+        <span class="yt-play-badge">▶</span>
+        <span>WA SSM</span>
+      </div>
+      <a class="lang-switch" href="/en" title="切換至英文介面">EN</a>
     </div>
 
     <div class="yt-search-group">

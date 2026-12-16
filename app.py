@@ -348,6 +348,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/en")
+def index_en():
+    return render_template("index_en.html")
+
+
 @app.route("/media/<job_id>/<path:filename>")
 def media(job_id, filename):
     safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", str(job_id))
